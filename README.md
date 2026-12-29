@@ -48,6 +48,12 @@ X_{k+1} = X_k + h [-G^T A_theta(X_k) G X_k + R_eta(X_k)]
 ```
 
 where `R_eta(X)` combines instantaneous dissipation compensation with bounded
-feedback along the transverse component `Q_phi X`. The step size is
+feedback along the transverse component `Z = Q_phi X`. The feedback coefficient
+is `tanh(softplus(eta) - mean(Z**2))`, with the mean taken over all nodes
+and hidden features. The learned target is a mean square. Its equivalent total
+energy is `Z.numel() * softplus(eta)`. The compensation coefficient still
+uses the sum of squares in the Rayleigh quotient.
+
+The step size is
 parameterized by a sigmoid so that the discrete update remains in the stable
 range `(0, 1)`.

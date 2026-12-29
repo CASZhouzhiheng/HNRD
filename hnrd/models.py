@@ -93,9 +93,11 @@ class HNRD(nn.Module):
             diffusion = self.incidence_diffusion(h, operator)
 
             q_phi_x = self.transverse_component(h, operator)
-            q_norm2 = torch.sum(q_phi_x * q_phi_x).clamp_min(1e-12)
+            q_squared = q_phi_x.square()
+            q_norm2 = torch.sum(q_squared).clamp_min(1e-12)
             dissipation_rate = -torch.sum(diffusion * q_phi_x) / q_norm2
-            bounded_feedback = torch.tanh(F.softplus(self.eta) - q_norm2)
+            mean_energy = torch.mean(q_squared)
+            bounded_feedback = torch.tanh(F.softplus(self.eta) - mean_energy)
 
             h = h + self.step_size * (diffusion + (dissipation_rate + bounded_feedback) * q_phi_x)
             h = F.dropout(F.relu(h), self.hidden_dropout, self.training)
